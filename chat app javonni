@@ -1,0 +1,53 @@
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.net.ServerSocket;
+import java.net.Socket;
+
+public class GreetServer {
+
+    private ServerSocket serverSocket;
+
+    public void start(int port) {
+        try {
+            serverSocket = new ServerSocket(port);
+            System.out.println("Server started on port " + port);
+
+            // Simple loop so the server can handle multiple clients one after another
+            while (true) {
+                try (Socket clientSocket = serverSocket.accept();
+                     BufferedReader in = new BufferedReader(
+                             new InputStreamReader(clientSocket.getInputStream()));
+                     PrintWriter out = new PrintWriter(
+                             clientSocket.getOutputStream(), true)) {
+
+                    String clientMessage = in.readLine();
+                    System.out.println("Received from client: " + clientMessage);
+
+                    String response = "Hello from the server!";
+                    out.println(response);
+                    System.out.println("Sent to client: " + response);
+                }
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        } finally {
+            stop();
+        }
+    }
+
+    public void stop() {
+        if (serverSocket != null && !serverSocket.isClosed()) {
+            try {
+                serverSocket.close();
+            } catch (IOException ignored) {
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        GreetServer server = new GreetServer();
+        server.start(5000); // TCP port 5000
+    }
+}
